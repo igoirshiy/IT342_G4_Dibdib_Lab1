@@ -1,4 +1,5 @@
 com\example\studentgradetracker\security\JwtAuthenticationFilter.class
+com\example\studentgradetracker\controller\BookingController.class
 com\example\studentgradetracker\security\PasswordConfig.class
 com\example\studentgradetracker\controller\AuthController.class
 com\example\studentgradetracker\dto\RegisterRequest.class
@@ -11,6 +12,9 @@ com\example\studentgradetracker\repository\UserRepository.class
 com\example\studentgradetracker\security\UserDetailsImpl.class
 com\example\studentgradetracker\security\JwtTokenProvider.class
 com\example\studentgradetracker\StudentGradeTrackerApplication.class
+com\example\studentgradetracker\repository\BookingRepository.class
+com\example\studentgradetracker\dto\BookingRequest.class
+com\example\studentgradetracker\entity\Booking.class
 com\example\studentgradetracker\entity\User.class
 com\example\studentgradetracker\dto\JwtResponse.class
 com\example\studentgradetracker\security\UserDetailsServiceImpl.class
