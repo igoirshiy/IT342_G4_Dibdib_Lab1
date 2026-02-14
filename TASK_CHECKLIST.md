@@ -29,6 +29,14 @@
 - [ ] Implement Logout functionality
 - [ ] Connect frontend to backend API
 
+## MOBILE DEVELOPMENT
+
+### TODO
+- [ ] Initialize Android Project
+- [ ] Design Login Screen
+- [ ] Implement Retrofit for API calls
+- [ ] Integrate Login API
+
 ## DEPLOYMENT
 
 ### TODO
