@@ -6,6 +6,7 @@ const Register = () => {
     const [formData, setFormData] = useState({
         email: '',
         password: '',
+        username: '',
         firstName: '',
         lastName: ''
     });
@@ -22,10 +23,10 @@ const Register = () => {
         setError('');
         try {
             await register(formData);
+            alert('Registration Successful! Please check your email for verification.');
             navigate('/login');
         } catch (err) {
-            const errorMessage = err.response?.data?.message || 'Registration failed. Email might be already taken.';
-            setError(errorMessage);
+            setError(err.message || 'Registration failed. Email might be already taken.');
         }
     };
 
@@ -34,6 +35,17 @@ const Register = () => {
             <h2 style={{ textAlign: 'center', color: '#28a745' }}>Join Pawsitive Care</h2>
             {error && <p style={{ color: 'red' }}>{error}</p>}
             <form onSubmit={handleSubmit}>
+                <div style={{ marginBottom: '15px' }}>
+                    <label>Username:</label>
+                    <input
+                        type="text"
+                        name="username"
+                        value={formData.username}
+                        onChange={handleChange}
+                        required
+                        style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+                    />
+                </div>
                 <div style={{ marginBottom: '15px' }}>
                     <label>First Name:</label>
                     <input

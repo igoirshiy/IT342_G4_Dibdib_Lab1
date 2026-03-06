@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import { supabase } from '../services/supabaseClient';
 
 export const AuthContext = createContext();
 
@@ -8,50 +8,54 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const checkAuth = async () => {
-            const token = localStorage.getItem('token');
-            if (token) {
-                try {
-                    const response = await api.get('/user/me');
-                    setUser(response.data);
-                } catch (error) {
-                    console.error("Auth check failed", error);
-                    localStorage.removeItem('token');
-                }
-            }
+        // Check current session
+        const getSession = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            setUser(session?.user ?? null);
             setLoading(false);
         };
-        checkAuth();
+
+        getSession();
+
+        // Listen for auth changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null);
+            setLoading(false);
+        });
+
+        return () => subscription.unsubscribe();
     }, []);
 
     const login = async (email, password) => {
-        const response = await api.post('/auth/login', { email, password });
-        const { token } = response.data; // JwtResponse contains token
-        localStorage.setItem('token', token);
-        // Login response also contains user info (id, email, firstName, lastName)
-        // We can just use that instead of fetching /me immediately
-        // But to be consistent with checkAuth, we can use the response data directly
-        // The JwtResponse fields match what we need roughly, but /me returns a Map.
-        // Let's rely on /me or just use the response data.
-        // JwtResponse: token, id, email, firstName, lastName.
-        // /me response: id, email, firstName, lastName, fullName.
-        // Let's Set user from response data for now.
-        setUser({
-            id: response.data.id,
-            email: response.data.email,
-            firstName: response.data.firstName,
-            lastName: response.data.lastName
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
         });
+        if (error) throw error;
+        setUser(data.user);
         return true;
     };
 
     const register = async (userData) => {
-        await api.post('/auth/register', userData);
+        // userData contains { email, password, firstName, lastName, username }
+        const { data, error } = await supabase.auth.signUp({
+            email: userData.email,
+            password: userData.password,
+            options: {
+                data: {
+                    username: userData.username,
+                    first_name: userData.firstName,
+                    last_name: userData.lastName,
+                }
+            }
+        });
+        if (error) throw error;
         return true;
     };
 
-    const logout = () => {
-        localStorage.removeItem('token');
+    const logout = async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
         setUser(null);
     };
 
